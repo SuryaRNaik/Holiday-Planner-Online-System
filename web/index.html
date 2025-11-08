@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holiday Planner Online System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <path d="M20 5L25 15H35L27 22L30 32L20 26L10 32L13 22L5 15H15L20 5Z" fill="#4F46E5"/>
+                </svg>
+                <h1>Holiday Planner</h1>
+            </div>
+            <div class="header-stats">
+                <div class="stat-card">
+                    <span class="stat-value" id="totalPlans">0</span>
+                    <span class="stat-label">Plans</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="totalDestinations">0</span>
+                    <span class="stat-label">Destinations</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab active" data-tab="plans">📋 Plans</button>
+            <button class="tab" data-tab="itinerary">🗺️ Itinerary</button>
+            <button class="tab" data-tab="expenses">💰 Expenses</button>
+            <button class="tab" data-tab="destinations">🌍 Destinations</button>
+            <button class="tab" data-tab="routes">🛣️ Routes</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Plans Tab -->
+            <section id="plans-tab" class="tab-content active">
+                <div class="section-header">
+                    <h2>Holiday Plans</h2>
+                    <button class="btn btn-primary" onclick="showModal('createPlanModal')">+ New Plan</button>
+                </div>
+                <div id="plansList" class="cards-grid"></div>
+            </section>
+
+            <!-- Itinerary Tab -->
+            <section id="itinerary-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Itinerary Management</h2>
+                    <button class="btn btn-primary" onclick="showModal('addItineraryModal')">+ Add Place</button>
+                </div>
+                <div class="select-plan">
+                    <label>Select Plan:</label>
+                    <select id="itineraryPlanSelect" onchange="displayItinerary()"></select>
+                </div>
+                <div id="itineraryTree" class="tree-view"></div>
+            </section>
+
+            <!-- Expenses Tab -->
+            <section id="expenses-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Expense Tracking</h2>
+                    <button class="btn btn-primary" onclick="showModal('addExpenseModal')">+ Add Expense</button>
+                </div>
+                <div class="select-plan">
+                    <label>Select Plan:</label>
+                    <select id="expensePlanSelect" onchange="displayExpenses()"></select>
+                </div>
+                <div id="expensesDisplay">
+                    <div class="top-expenses">
+                        <h3>Top 3 Expenses</h3>
+                        <div id="topExpenses"></div>
+                    </div>
+                    <div class="all-expenses">
+                        <h3>All Expenses</h3>
+                        <div id="allExpenses"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Destinations Tab -->
+            <section id="destinations-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Destination Network</h2>
+                    <div>
+                        <button class="btn btn-primary" onclick="showModal('addDestinationModal')">+ Add Destination</button>
+                        <button class="btn btn-secondary" onclick="showModal('addEdgeModal')">+ Add Connection</button>
+                    </div>
+                </div>
+                <div class="graph-container">
+                    <canvas id="graphCanvas" width="800" height="500"></canvas>
+                </div>
+                <div id="destinationsList" class="destinations-list"></div>
+            </section>
+
+            <!-- Routes Tab -->
+            <section id="routes-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Find Best Route</h2>
+                </div>
+                <div class="route-finder">
+                    <div class="route-inputs">
+                        <div class="input-group">
+                            <label>From:</label>
+                            <select id="routeFrom"></select>
+                        </div>
+                        <div class="input-group">
+                            <label>To:</label>
+                            <select id="routeTo"></select>
+                        </div>
+                        <button class="btn btn-primary" onclick="findBestRoute()">Find Route</button>
+                    </div>
+                    <div id="routeResult" class="route-result"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create Plan Modal -->
+    <div id="createPlanModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Plan</h3>
+                <button class="close-btn" onclick="closeModal('createPlanModal')">&times;</button>
+            </div>
+            <form onsubmit="createPlan(event)">
+                <div class="form-group">
+                    <label>Plan Name *</label>
+                    <input type="text" id="planName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date *</label>
+                        <input type="date" id="planStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>End Date *</label>
+                        <input type="date" id="planEndDate" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Budget ($) *</label>
+                    <input type="number" id="planBudget" step="0.01" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createPlanModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Plan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Itinerary Modal -->
+    <div id="addItineraryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Place to Itinerary</h3>
+                <button class="close-btn" onclick="closeModal('addItineraryModal')">&times;</button>
+            </div>
+            <form onsubmit="addItinerary(event)">
+                <div class="form-group">
+                    <label>Select Plan *</label>
+                    <select id="itineraryModalPlanSelect" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Place Name *</label>
+                    <input type="text" id="placeName" required>
+                </div>
+                <div class="form-group">
+                    <label>Priority (Visit Order) *</label>
+                    <input type="number" id="placePriority" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="placeDescription" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addItineraryModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Place</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Expense Modal -->
+    <div id="addExpenseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Expense</h3>
+                <button class="close-btn" onclick="closeModal('addExpenseModal')">&times;</button>
+            </div>
+            <form onsubmit="addExpense(event)">
+                <div class="form-group">
+                    <label>Select Plan *</label>
+                    <select id="expenseModalPlanSelect" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Activity Name *</label>
+                    <input type="text" id="activityName" required>
+                </div>
+                <div class="form-group">
+                    <label>Cost ($) *</label>
+                    <input type="number" id="activityCost" step="0.01" min="0" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addExpenseModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Destination Modal -->
+    <div id="addDestinationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Destination</h3>
+                <button class="close-btn" onclick="closeModal('addDestinationModal')">&times;</button>
+            </div>
+            <form onsubmit="addDestination(event)">
+                <div class="form-group">
+                    <label>Destination Name *</label>
+                    <input type="text" id="destinationName" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addDestinationModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Destination</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Edge Modal -->
+    <div id="addEdgeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Connection</h3>
+                <button class="close-btn" onclick="closeModal('addEdgeModal')">&times;</button>
+            </div>
+            <form onsubmit="addEdge(event)">
+                <div class="form-group">
+                    <label>From *</label>
+                    <select id="edgeFrom" required></select>
+                </div>
+                <div class="form-group">
+                    <label>To *</label>
+                    <select id="edgeTo" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Cost/Distance *</label>
+                    <input type="number" id="edgeCost" min="1" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addEdgeModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Connection</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

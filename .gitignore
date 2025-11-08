@@ -1,0 +1,24 @@
+# Compiled Object files
+*.o
+*.obj
+
+# Executables
+holiday_planner
+holiday_planner.exe
+*.exe
+*.out
+
+# Data files
+plans.dat
+graph.dat
+
+# Editor/IDE files
+*.swp
+*.swo
+*~
+.vscode/
+.vs/
+
+# OS files
+.DS_Store
+Thumbs.db
